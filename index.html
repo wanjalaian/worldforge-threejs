@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WORLDFORGE — Spatial Botanical, Architecture &amp; Real-World Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="viewport"></div>
+
+    <!-- Top-Left Compact Brand & Live Telemetry Pill -->
+    <header class="hud-top-left">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">WORLDFORGE</span>
+      </div>
+      <div class="stats-pill" id="stats-pill" aria-label="Live render telemetry">
+        <span class="stat-item"><strong id="stat-fps">60</strong> FPS</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="stat-item"><strong id="stat-tris">0</strong> tris</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="stat-item"><strong id="stat-leaves">0</strong> <span id="stat-leaves-label">sprigs</span></span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="stat-item"><strong id="stat-calls">0</strong> draws</span>
+      </div>
+    </header>
+
+    <!-- Top-Center Floating Spatial Command Bar -->
+    <div class="top-center-bar">
+      <div class="mode-switch glass-pill" role="tablist" aria-label="Studio workspace mode">
+        <button id="mode-lab" class="mode-btn active" role="tab" aria-selected="true">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 3C7.5 3 4 6.5 4 12C4 12.4 4 12.7 4.1 13C4.4 13 4.6 13 5 13C10.5 13 13 9.5 13 3Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M3 13L8.5 7.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+          </svg>
+          <span>Botanical</span>
+        </button>
+        <button id="mode-arch" class="mode-btn" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2L13.5 5.1V11.2L8 14.3L2.5 11.2V5.1L8 2Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round" />
+            <path d="M8 8.1V14.3M8 8.1L13.5 5.1M8 8.1L2.5 5.1" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+          </svg>
+          <span>Architecture</span>
+        </button>
+        <button id="mode-world" class="mode-btn" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.75" stroke="currentColor" stroke-width="1.35" />
+            <ellipse cx="8" cy="8" rx="2.6" ry="5.75" stroke="currentColor" stroke-width="1.2" />
+            <path d="M2.5 8H13.5" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <span>Real World</span>
+        </button>
+        <button id="mode-showcase" class="mode-btn" role="tab" aria-selected="false">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2.2" y="2.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="9" y="2.2" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="2.2" y="9" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+            <rect x="9" y="9" width="4.8" height="4.8" rx="1" stroke="currentColor" stroke-width="1.3" />
+          </svg>
+          <span>Showcase Grid</span>
+        </button>
+      </div>
+
+      <div class="command-utils glass-pill">
+        <div class="select-wrap" title="GPU Optimization Profile">
+          <select id="ctrl-perfProfile" class="perf-select" aria-label="GPU Optimization Profile">
+            <option value="balanced555x">555X Balanced</option>
+            <option value="ultra">Ultra Visuals</option>
+            <option value="turbo">Max FPS</option>
+          </select>
+        </div>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <button id="btn-time-of-day" class="btn-chip" title="Toggle Day / Golden Hour / Night (Press N)">
+          <span>Day</span>
+        </button>
+        <button id="btn-walk-mode" class="btn-walk" title="Enter First-Person Walk-Through">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="3.2" r="1.4" fill="currentColor" />
+            <path d="M6.2 13.8L7.4 9.6L5.5 7.7L7.1 5.6C7.6 5.1 8.4 5 9 5.5L10.3 6.7L12.3 7.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.8 9.2L10.7 11.1L10.2 13.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Walk Inside</span>
+        </button>
+        <button id="btn-agent-drawer" class="btn-chip" title="Open Agent World JSON API Console">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5.5 3.5C4.4 3.5 4 4.1 4 5V6.5C4 7.3 3.4 8 2.6 8C3.4 8 4 8.7 4 9.5V11C4 11.9 4.4 12.5 5.5 12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M10.5 3.5C11.6 3.5 12 4.1 12 5V6.5C12 7.3 12.6 8 13.4 8C12.6 8 12 8.7 12 9.5V11C12 11.9 11.6 12.5 10.5 12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+          <span>Agent API</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- World Mode: Spotlight Real-Location Search Bar -->
+    <section class="world-search-bar hidden" id="world-search-bar" aria-label="Real-world location builder">
+      <form id="location-form" class="search-form">
+        <svg class="search-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7.2" cy="7.2" r="4.6" stroke="currentColor" stroke-width="1.4" />
+          <path d="M10.7 10.7L13.8 13.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <input
+          type="text"
+          id="location-input"
+          placeholder="Build any real place on Earth — Shibuya Tokyo, Central Park, Nairobi..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-world-primary">Build</button>
+      </form>
+      <div class="location-chips" id="location-chips"></div>
+    </section>
+
+    <!-- World Mode: Left Floating Painter Palette -->
+    <aside class="painter-palette hidden" id="painter-palette" aria-label="World painter tools">
+      <div class="palette-head">
+        <span class="palette-title">WORLD PAINTER</span>
+        <span class="palette-dot" aria-hidden="true"></span>
+      </div>
+      <div class="tool-grid" id="tool-grid">
+        <button class="tool-btn active" data-tool="orbit">Orbit</button>
+        <button class="tool-btn" data-tool="englishOak">Oak</button>
+        <button class="tool-btn" data-tool="scotsPine">Pine</button>
+        <button class="tool-btn" data-tool="japaneseMaple">Maple</button>
+        <button class="tool-btn" data-tool="silverBirch">Birch</button>
+        <button class="tool-btn" data-tool="weepingWillow">Willow</button>
+        <button class="tool-btn" data-tool="floweringBush">Bushes</button>
+        <button class="tool-btn" data-tool="forestFern">Ferns</button>
+        <button class="tool-btn" data-tool="building">Building</button>
+        <button class="tool-btn tool-danger" data-tool="erase">Erase</button>
+      </div>
+      <label class="ctrl-slider">
+        <div class="slider-head"><span>Brush Radius</span><output id="val-brushRadius">14m</output></div>
+        <input type="range" id="ctrl-brushRadius" min="4" max="36" step="1" value="14" />
+      </label>
+      <div class="palette-actions">
+        <button id="btn-scatter-grove" class="btn btn-secondary">+ Mixed Grove</button>
+        <button id="btn-clear-world" class="btn btn-ghost">Clear</button>
+      </div>
+    </aside>
+
+    <!-- Botanical Lab: Bottom Species Preset Dock -->
+    <nav class="preset-bar" id="preset-bar" aria-label="Species presets">
+      <div class="preset-list" id="preset-list"></div>
+    </nav>
+
+    <!-- Architecture Lab: Bottom Building Style Dock -->
+    <nav class="preset-bar arch-preset-bar hidden" id="arch-preset-bar" aria-label="Architecture style presets">
+      <div class="preset-list" id="arch-preset-list"></div>
+    </nav>
+
+    <!-- Botanical Lab: Right-Hand Spatial Inspector -->
+    <aside class="inspector" id="inspector" aria-label="Botanical parameters">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span class="eyebrow">BOTANICAL</span>
+          <span class="seed-badge" id="seed-display">SEED 1042</span>
+        </div>
+        <div class="inspector-actions">
+          <button id="btn-randomize" class="btn btn-ghost btn-compact" title="New random seed">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.3" />
+              <circle cx="5.8" cy="5.8" r="0.9" fill="currentColor" />
+              <circle cx="10.2" cy="10.2" r="0.9" fill="currentColor" />
+              <circle cx="8" cy="8" r="0.9" fill="currentColor" />
+            </svg>
+          </button>
+          <button id="btn-skeleton" class="btn btn-ghost btn-compact" title="Toggle leaves to inspect branch skeleton">
+            Skeleton
+          </button>
+          <button id="btn-toggle-panel" class="btn btn-icon" title="Collapse inspector" aria-label="Collapse panel">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="inspector-scroll">
+        <!-- Structure & Trunk -->
+        <details open class="ctrl-group">
+          <summary>Trunk &amp; Roots</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-check">
+              <span>NB3 Photoreal Scans</span>
+              <input type="checkbox" id="ctrl-nb3Photo" checked />
+            </label>
+            <label class="ctrl-row">
+              <span>Plant Type</span>
+              <select id="ctrl-plantType">
+                <option value="tree">Tree</option>
+                <option value="willow">Weeping Tree</option>
+                <option value="bush">Multi-Stem Bush</option>
+                <option value="fern">Fern Rosette</option>
+              </select>
+            </label>
+            <label class="ctrl-row">
+              <span>Bark Style</span>
+              <select id="ctrl-barkStyle">
+                <option value="oak">Oak (NB3 Furrowed)</option>
+                <option value="pine">Pine (Plated Red)</option>
+                <option value="birch">Silver Birch</option>
+                <option value="willow">Willow (Mossy)</option>
+                <option value="shrub">Woody Shrub</option>
+              </select>
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Height</span><output id="val-trunkHeight"></output></div>
+              <input type="range" id="ctrl-trunkHeight" min="1.0" max="12.0" step="0.1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Trunk Radius</span><output id="val-trunkRadius"></output></div>
+              <input type="range" id="ctrl-trunkRadius" min="0.04" max="0.85" step="0.01" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Stem Count</span><output id="val-stemCount"></output></div>
+              <input type="range" id="ctrl-stemCount" min="1" max="24" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Root Flare</span><output id="val-rootFlare"></output></div>
+              <input type="range" id="ctrl-rootFlare" min="0" max="1.2" step="0.05" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Gnarliness</span><output id="val-gnarliness"></output></div>
+              <input type="range" id="ctrl-gnarliness" min="0" max="0.9" step="0.02" />
+            </label>
+          </div>
+        </details>
+
+        <!-- Branching Architecture -->
+        <details open class="ctrl-group">
+          <summary>Branching</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-row">
+              <span>Crown Shape</span>
+              <select id="ctrl-crownShape">
+                <option value="dome">Dome (Broadleaf)</option>
+                <option value="conical">Conical (Conifer)</option>
+                <option value="layered">Layered (Maple)</option>
+                <option value="oval">Oval (Birch)</option>
+              </select>
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Branch Levels</span><output id="val-branchLevels"></output></div>
+              <input type="range" id="ctrl-branchLevels" min="1" max="3" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Primary Boughs</span><output id="val-branchDensity"></output></div>
+              <input type="range" id="ctrl-branchDensity" min="2" max="14" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Branch Start</span><output id="val-branchStart"></output></div>
+              <input type="range" id="ctrl-branchStart" min="0.1" max="0.7" step="0.02" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Spread Angle</span><output id="val-branchAngle"></output></div>
+              <input type="range" id="ctrl-branchAngle" min="20" max="80" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Gravity Droop</span><output id="val-droop"></output></div>
+              <input type="range" id="ctrl-droop" min="0" max="0.85" step="0.02" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Phototropism</span><output id="val-phototropism"></output></div>
+              <input type="range" id="ctrl-phototropism" min="0" max="0.6" step="0.02" />
+            </label>
+          </div>
+        </details>
+
+        <!-- Foliage & Shaders -->
+        <details open class="ctrl-group">
+          <summary>Foliage &amp; Subsurface</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-row">
+              <span>Leaf Species</span>
+              <select id="ctrl-leafStyle">
+                <option value="oak">Oak (NB3 Scan)</option>
+                <option value="maple">Japanese Maple (NB3)</option>
+                <option value="pine">Pine Needles (NB3)</option>
+                <option value="birch">Birch (Serrated)</option>
+                <option value="willow">Willow Curtains</option>
+                <option value="bush">Shrub Foliage</option>
+                <option value="fern">Fern Fronds</option>
+              </select>
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Foliage Density</span><output id="val-leafDensity"></output></div>
+              <input type="range" id="ctrl-leafDensity" min="2" max="24" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Sprig Size</span><output id="val-leafSize"></output></div>
+              <input type="range" id="ctrl-leafSize" min="0.3" max="2.0" step="0.05" />
+            </label>
+            <div class="color-pair">
+              <label class="ctrl-color">
+                <span>Interior</span>
+                <input type="color" id="ctrl-leafColor" />
+              </label>
+              <label class="ctrl-color">
+                <span>Sunlit Tips</span>
+                <input type="color" id="ctrl-leafTipColor" />
+              </label>
+            </div>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Color Variation</span><output id="val-leafColorVariation"></output></div>
+              <input type="range" id="ctrl-leafColorVariation" min="0" max="0.5" step="0.02" />
+            </label>
+            <div class="ctrl-check-color">
+              <label class="ctrl-check">
+                <span>Blossoms</span>
+                <input type="checkbox" id="ctrl-blossoms" />
+              </label>
+              <input type="color" id="ctrl-blossomColor" class="mini-color" aria-label="Blossom color" />
+            </div>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Backlit SSS Glow</span><output id="val-translucency"></output></div>
+              <input type="range" id="ctrl-translucency" min="0" max="1.2" step="0.05" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Canopy Normal Blend</span><output id="val-normalBlend"></output></div>
+              <input type="range" id="ctrl-normalBlend" min="0" max="1.0" step="0.05" />
+            </label>
+          </div>
+        </details>
+
+        <!-- Environment & Wind -->
+        <details class="ctrl-group">
+          <summary>Wind &amp; Atmosphere</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Wind Strength</span><output id="val-windStrength"></output></div>
+              <input type="range" id="ctrl-windStrength" min="0" max="1.5" step="0.05" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Sun Elevation</span><output id="val-sunElevation"></output></div>
+              <input type="range" id="ctrl-sunElevation" min="4" max="78" step="1" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Sun Azimuth</span><output id="val-sunAzimuth"></output></div>
+              <input type="range" id="ctrl-sunAzimuth" min="0" max="360" step="1" />
+            </label>
+            <label class="ctrl-check">
+              <span>Show Forest Floor</span>
+              <input type="checkbox" id="ctrl-ground" checked />
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div class="inspector-footer">
+        <button id="btn-export-glb" class="btn btn-primary">Export .GLB</button>
+        <button id="btn-copy-json" class="btn btn-secondary">Copy Preset</button>
+      </div>
+    </aside>
+
+    <!-- Architecture Lab: Right-Hand Spatial Inspector -->
+    <aside class="inspector arch-inspector hidden" id="arch-inspector" aria-label="Architecture parameters">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span class="eyebrow">ARCHITECTURE</span>
+          <span class="seed-badge arch-badge">WALKABLE INTERIOR</span>
+        </div>
+      </div>
+
+      <div class="inspector-scroll">
+        <details open class="ctrl-group">
+          <summary>Massing &amp; Structure</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Stories</span><output id="val-arch-stories">2</output></div>
+              <input type="range" id="arch-stories" min="1" max="4" step="1" value="2" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Width</span><output id="val-arch-width">12.0m</output></div>
+              <input type="range" id="arch-width" min="8" max="18" step="0.5" value="12" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Depth</span><output id="val-arch-depth">10.0m</output></div>
+              <input type="range" id="arch-depth" min="8" max="16" step="0.5" value="10" />
+            </label>
+            <label class="ctrl-slider">
+              <div class="slider-head"><span>Floor Height</span><output id="val-arch-floorHeight">3.4m</output></div>
+              <input type="range" id="arch-floorHeight" min="3.0" max="4.0" step="0.1" value="3.4" />
+            </label>
+          </div>
+        </details>
+
+        <details open class="ctrl-group">
+          <summary>Envelope &amp; Materials</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-row">
+              <span>Wall Material</span>
+              <select id="arch-wallMaterial">
+                <option value="concrete">Architectural Concrete</option>
+                <option value="brick">Warm Terracotta Brick</option>
+                <option value="stucco">Plaster Stucco</option>
+                <option value="cedar">Cedar Timber Cladding</option>
+                <option value="glass">Curtain Wall Glass</option>
+              </select>
+            </label>
+            <label class="ctrl-row">
+              <span>Roof Style</span>
+              <select id="arch-roofStyle">
+                <option value="flat">Flat Parapet</option>
+                <option value="gabled">Gabled Pitch</option>
+                <option value="hipped">Hipped Roof</option>
+                <option value="pagoda">Pagoda Eaves</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <details open class="ctrl-group">
+          <summary>Environment &amp; Lighting</summary>
+          <div class="ctrl-body">
+            <label class="ctrl-check">
+              <span>Interior Lighting</span>
+              <input type="checkbox" id="arch-interiorLights" checked />
+            </label>
+            <label class="ctrl-check">
+              <span>Surrounding Botanicals</span>
+              <input type="checkbox" id="arch-surroundTrees" checked />
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div class="inspector-footer arch-footer">
+        <button id="btn-arch-walk" class="btn btn-arch-primary full-span">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="3.2" r="1.4" fill="currentColor" />
+            <path d="M6.2 13.8L7.4 9.6L5.5 7.7L7.1 5.6C7.6 5.1 8.4 5 9 5.5L10.3 6.7L12.3 7.3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.8 9.2L10.7 11.1L10.2 13.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Walk Inside Building</span>
+        </button>
+        <button id="btn-arch-door" class="btn btn-secondary">Toggle Door</button>
+        <button id="btn-arch-export-glb" class="btn btn-secondary">Export .GLB</button>
+      </div>
+    </aside>
+
+    <!-- First-Person Walk-Through Spatial HUD -->
+    <div class="fp-hud hidden" id="fp-hud" aria-label="First-person walk-through HUD">
+      <div class="fp-crosshair" aria-hidden="true"></div>
+      <div class="fp-dock">
+        <div class="fp-status">
+          <span class="fp-pulse" aria-hidden="true"></span>
+          <span id="fp-floor-label" class="fp-floor">Ground Floor</span>
+        </div>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <span id="fp-prompt" class="fp-prompt">Click viewport to look around</span>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <div class="fp-keys" aria-hidden="true">
+          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+          <span class="key-group"><kbd>E</kbd> Door</span>
+          <span class="key-group"><kbd>G</kbd> Blaster</span>
+        </div>
+        <button id="btn-fps-shooter" class="btn-exit-walk" style="background:rgba(52,211,153,0.18);border-color:rgba(52,211,153,0.45);color:#6ee7b7;">Blaster: OFF</button>
+        <span id="fp-score" class="fp-floor hidden" style="color:#6ee7b7;">0 PTS</span>
+        <button id="btn-exit-walk" class="btn-exit-walk">Exit Walk</button>
+      </div>
+    </div>
+
+    <!-- Agent JSON World Spec Drawer -->
+    <aside class="agent-drawer hidden" id="agent-drawer" aria-label="Agent World API Console">
+      <div class="inspector-header">
+        <div class="inspector-title">
+          <span class="eyebrow">AGENT WORLD API</span>
+          <span class="seed-badge api-badge">window.WORLD_API</span>
+        </div>
+        <button id="btn-close-agent" class="btn btn-icon" aria-label="Close Agent API drawer">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4.2 4.2L11.8 11.8M11.8 4.2L4.2 11.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <p class="agent-hint">
+        Call <code>window.WORLD_API</code> directly or paste a declarative World JSON spec to synthesize cities, buildings, and biomes.
+      </p>
+      <textarea id="agent-json-input" spellcheck="false" aria-label="Agent World JSON specification"></textarea>
+      <div class="agent-footer">
+        <button id="btn-apply-world-json" class="btn btn-primary">Apply World JSON</button>
+        <button id="btn-copy-schema" class="btn btn-secondary">Copy Schema</button>
+      </div>
+    </aside>
+
+    <button id="btn-open-panel" class="btn-reopen hidden" aria-label="Open inspector">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>Inspector</span>
+    </button>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
